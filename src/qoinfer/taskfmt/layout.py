@@ -154,9 +154,37 @@ fi
 """
 
 
+_TOML_ESCAPES = {
+    "\\": "\\\\",
+    '"': '\\"',
+    "\b": "\\b",
+    "\t": "\\t",
+    "\n": "\\n",
+    "\f": "\\f",
+    "\r": "\\r",
+}
+_TOML_DELETE = 0x7F
+
+
 def _toml_string(value: str) -> str:
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
+    """Return a TOML basic string.
+
+    Quotes, backslashes, and control characters are escaped so a value that
+    ``tomllib`` accepted can be written back as one line.
+    """
+
+    parts: list[str] = []
+    for char in value:
+        mapped = _TOML_ESCAPES.get(char)
+        if mapped is not None:
+            parts.append(mapped)
+            continue
+        code = ord(char)
+        if code < ord(" ") or code == _TOML_DELETE:
+            parts.append(f"\\u{code:04X}")
+            continue
+        parts.append(char)
+    return '"' + "".join(parts) + '"'
 
 
 def _toml_string_array(items: tuple[str, ...]) -> str:

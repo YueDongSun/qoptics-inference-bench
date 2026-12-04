@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import tomllib
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -45,6 +46,15 @@ def test_smoke_task_structure() -> None:
         task_layout.verifier_dockerfile()
     )
     assert (task / "tests" / "test.sh").read_text(encoding="utf-8") == task_layout.verifier_script()
+
+
+def test_rendered_toml_escapes_control_characters(tmp_path: Path) -> None:
+    dest = scaffold_task("example_009_escape", tmp_path)
+    description = 'First line\nSecond\r\t"quote"\\path\x01'
+    rendered = task_layout.render_task_toml(replace(load_manifest(dest), description=description))
+    (dest / "task.toml").write_text(rendered, encoding="utf-8")
+    assert load_manifest(dest).description == description
+    assert "\n" not in rendered.split("description = ", 1)[1].split("\nauthors", 1)[0]
 
 
 def test_pytest_pin_matches_pyproject() -> None:
