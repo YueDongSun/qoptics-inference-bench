@@ -1,3 +1,15 @@
+schema_version = "1.4"
+
+artifacts = ["/app/artifacts/result.json"]
+
+[task]
+name = "qoinfer/example_000_smoke"
+version = "0.0.1"
+description = "Format demo that checks the harness. Not a scientific task."
+authors = [{ name = "scaffold" }]
+keywords = ["format-demo", "harness"]
+
+[metadata]
 id = "example_000_smoke"
 family = "example"
 difficulty = "trivial"
@@ -6,3 +18,20 @@ timeout_sec = 60
 author = "scaffold"
 status = "draft"
 format_demo = true
+
+[verifier]
+timeout_sec = 60.0
+environment_mode = "separate"
+network_mode = "no-network"
+
+[verifier.environment]
+network_mode = "no-network"
+workdir = "/app"
+
+[agent]
+timeout_sec = 60.0
+
+[environment]
+build_timeout_sec = 600.0
+network_mode = "no-network"
+workdir = "/app"

@@ -62,8 +62,11 @@ uv run python tools/new_task.py <family>_<nnn>_<slug>
 ```
 
 Fill `instruction.md`, `solution/solve.sh`, and `tests/test_outputs.py`.
-Tolerances come from `spec/TOLERANCES.md` by name. If the spec does not state
-the value, open a `needs-science-decision` issue and stop.
+Keep `tests/test.sh` as the Harbor reward entrypoint. Tolerances come from
+`spec/TOLERANCES.md` by name. If the spec does not state the value, open a
+`needs-science-decision` issue and stop. Do not invent a model, a dataset,
+or a tolerance. The task package is recorded in
+`docs/adr/0004-harbor-task-package.md`.
 
 ## Science gaps
 

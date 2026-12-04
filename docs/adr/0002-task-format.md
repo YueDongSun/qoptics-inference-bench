@@ -4,6 +4,13 @@ Date: 2026-11-12
 
 Status: accepted
 
+## Amendment
+
+2026-12-04: `docs/adr/0004-harbor-task-package.md` moves the `task.toml`
+fields below into `[metadata]` and adds the Harbor schema 1.4 sections,
+`tests/test.sh`, and `tests/Dockerfile`. The vacuity rule in this ADR still
+applies.
+
 ## Context
 
 Tasks are execution-graded and Terminal-Bench shaped. The owner has not filled
