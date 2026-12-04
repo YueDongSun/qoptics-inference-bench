@@ -1,6 +1,8 @@
 """Run a task solution and prove the verifier is not vacuous.
 
-See ``docs/adr/0002-task-format.md`` and ``spec/TASKS.md``.
+``tests/test.sh`` is the Harbor reward entrypoint. It writes ``1`` after the
+solution and ``0`` when the solution does not run. Timeouts are seconds.
+See ``docs/adr/0004-harbor-task-package.md`` and ``spec/TASKS.md``.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ import tempfile
 from pathlib import Path
 
 from qoinfer.taskfmt.validate import TaskFormatError, validate_task_dir
+from qoinfer.verify.reward import reward_text
 
 _PYTEST_OK = 0
 _PYTEST_FAILED = 1
@@ -72,6 +75,8 @@ def validate_one(task_dir: Path) -> None:
             f"{manifest.task_id}: solution failed\n{solution.stdout}\n{solution.stderr}"
         )
     print(f"{manifest.task_id}: solution passed")
+    _require_reward(task_dir, run_solution=True, timeout_sec=manifest.timeout_sec, passed=True)
+    print(f"{manifest.task_id}: solution reward ok")
     empty = _run_pytest(
         task_dir,
         run_solution=False,
@@ -89,6 +94,8 @@ def validate_one(task_dir: Path) -> None:
             f"test when the solution does not run.\n{detail}"
         )
     print(f"{manifest.task_id}: empty solution failed as required")
+    _require_reward(task_dir, run_solution=False, timeout_sec=manifest.timeout_sec, passed=False)
+    print(f"{manifest.task_id}: empty solution reward ok")
 
 
 def run_empty_only(task_dir: Path) -> int:
@@ -104,6 +111,65 @@ def run_empty_only(task_dir: Path) -> int:
     sys.stdout.write(completed.stdout)
     sys.stderr.write(completed.stderr)
     return completed.returncode
+
+
+def _require_reward(
+    task_dir: Path,
+    *,
+    run_solution: bool,
+    timeout_sec: int,
+    passed: bool,
+) -> None:
+    reward = _run_reward_script(task_dir, run_solution=run_solution, timeout_sec=timeout_sec)
+    expected = reward_text(passed)
+    if reward != expected:
+        role = "solution" if passed else "empty solution"
+        raise TaskRunError(f"{task_dir.name}: {role} reward was {reward!r}, expected {expected!r}")
+
+
+def _run_reward_script(task_dir: Path, *, run_solution: bool, timeout_sec: int) -> str:
+    """Run ``tests/test.sh`` and return the reward file body.
+
+    ``QOINFER_VERIFIER_LOG_DIR`` and ``QOINFER_TESTS_DIR`` point at the temp
+    copy. A Harbor trial leaves them unset, so the script uses
+    ``/logs/verifier`` and ``/tests``.
+    """
+
+    with tempfile.TemporaryDirectory(prefix="qoinfer-reward-") as tmp:
+        work = Path(tmp) / "work"
+        shutil.copytree(task_dir, work)
+        env = os.environ.copy()
+        log_dir = work / "verifier-logs"
+        env["QOINFER_VERIFIER_LOG_DIR"] = str(log_dir)
+        env["QOINFER_TESTS_DIR"] = str(work / "tests")
+        if run_solution:
+            solved = _run_bounded(
+                ["bash", "solution/solve.sh"],
+                cwd=work,
+                env=env,
+                timeout_sec=timeout_sec,
+                label=f"{task_dir.name} solution",
+            )
+            if solved.returncode != _PYTEST_OK:
+                raise TaskRunError(
+                    f"{task_dir.name}: solution failed\n{solved.stdout}\n{solved.stderr}"
+                )
+        completed = _run_bounded(
+            ["bash", "tests/test.sh"],
+            cwd=work,
+            env=env,
+            timeout_sec=timeout_sec,
+            label=f"{task_dir.name} reward",
+        )
+        if completed.returncode != _PYTEST_OK:
+            raise TaskRunError(
+                f"{task_dir.name}: tests/test.sh exited {completed.returncode}\n"
+                f"{completed.stdout}\n{completed.stderr}"
+            )
+        reward_path = log_dir / "reward.txt"
+        if not reward_path.is_file():
+            raise TaskRunError(f"{task_dir.name}: tests/test.sh did not write reward.txt")
+        return reward_path.read_text(encoding="utf-8")
 
 
 def _run_pytest(

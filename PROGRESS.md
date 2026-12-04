@@ -2,7 +2,8 @@
 
 | Milestone | Status | Notes |
 | --- | --- | --- |
-| M0 scaffold | in review | Tooling, hooks, spec skeleton, format-demo task. Not merged. |
-| M1 engineering | not started | Reference solvers, verifier helpers, and the task image wait on `spec/`. |
+| M0 scaffold | merged | Tooling, hooks, spec skeleton, format-demo task. |
+| Harbor package | in review | Schema 1.4 layout, reward entrypoint, harness smoke. Not science. |
+| M1 engineering | not started | Reference solvers and numeric tolerances wait on `spec/`. |
 
 `example_000_smoke` is a format demo (`draft`). It is not a scientific task.

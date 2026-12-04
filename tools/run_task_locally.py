@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Run task verifiers on this machine.
 
-See docs/adr/0002-task-format.md. This does not build the task image.
+See docs/adr/0004-harbor-task-package.md. This does not build the task image
+and does not call the Harbor CLI.
 """
 
 from __future__ import annotations

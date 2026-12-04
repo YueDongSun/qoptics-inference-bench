@@ -27,12 +27,16 @@ layout needs a new ADR in the same pull request.
 
 - `src/qoinfer/`: `reference/` (solvers), `verify/` (verifier helpers),
   `taskfmt/` (task-format validator).
-- `tasks/<task_id>/`: `task.toml`, `instruction.md`, `environment/Dockerfile`,
-  `solution/solve.sh`, `tests/test_outputs.py`.
+- `tasks/<task_id>/`: Harbor schema 1.4 package. `task.toml`,
+  `instruction.md`, `environment/Dockerfile`, `solution/solve.sh`,
+  `tests/test.sh`, `tests/test_outputs.py`, `tests/Dockerfile`.
+  Engineering fields live under `[metadata]`. See
+  `docs/adr/0004-harbor-task-package.md`.
 - Task ids are `<family>_<nnn>_<slug>` in snake_case.
   `tools/new_task.py <task_id>` scaffolds one. `make validate` checks
-  structure, that the solution passes within `timeout_sec`, and that a
-  do-nothing run fails a collected test (pytest exit code 1).
+  structure, that the solution passes within `timeout_sec`, that
+  `tests/test.sh` writes reward `1`, and that a do-nothing run fails a
+  collected test (pytest exit code 1) and writes reward `0`.
 - `example_000_smoke` is a format demo. It is not science.
 
 ## Owner workflow standard

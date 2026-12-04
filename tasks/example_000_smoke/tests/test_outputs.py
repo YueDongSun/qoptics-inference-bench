@@ -1,7 +1,8 @@
 """Format-demo verifier for example_000_smoke.
 
 This is not a scientific test. The instruction assigns the integer 1.
-The check is exact equality. The tolerance format is TBD by owner.
+The check is exact equality. ``tests/test.sh`` turns the pytest result
+into the Harbor reward file. The tolerance format is TBD by owner.
 """
 
 from __future__ import annotations
